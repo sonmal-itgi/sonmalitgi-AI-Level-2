@@ -1,0 +1,34 @@
+{
+ "type": "result",
+ "lesson": "word",
+ "target": "WORD1342",
+ "top": [
+  {
+   "id": "WORD1342",
+   "label": "왼쪽",
+   "prob": 0.9916
+  },
+  {
+   "id": "WORD1191",
+   "label": "좋다",
+   "prob": 0.004
+  },
+  {
+   "id": "WORD1201",
+   "label": "죄송",
+   "prob": 0.0037
+  }
+ ],
+ "frames": 44,
+ "used_frames": [
+  1,
+  44
+ ],
+ "target_prob": 0.9916,
+ "correct": true,
+ "fps": 14.2,
+ "hand_visible": {
+  "left": 0.49,
+  "right": 0.65
+ }
+}

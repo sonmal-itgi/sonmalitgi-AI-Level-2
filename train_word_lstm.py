@@ -7,7 +7,8 @@
   2) 증강 켜고:  그래도 train을 맞춰야 함 (못 하면 증강이 너무 셈)
   val(다른 제공자) 정확도는 참고용.
 
-모델: Linear(194→h) → 양방향 LSTM → 시간축 평균+최대 풀링 → Linear(클래스)
+모델: word_model.py의 WordLSTM (AI 서버와 공유)
+  Linear(194→h) → 양방향 LSTM → 시간축 평균+최대 풀링 → Linear(클래스)
   - 단어 단위 인식이라 영상 전체를 보고 판단 → 양방향 사용 가능 (앱에서도 녹화 후 판정)
 
 출력 (<out>/)
@@ -33,21 +34,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, RandomSampler
 
 from word_dataset import N_FEAT, Config, build_datasets, worker_init_fn
-
-
-class WordLSTM(nn.Module):
-    def __init__(self, n_cls, n_in=N_FEAT, hidden=128, layers=2, dropout=0.3):
-        super().__init__()
-        self.inp = nn.Sequential(nn.LayerNorm(n_in), nn.Linear(n_in, hidden), nn.GELU(),
-                                 nn.Dropout(dropout))
-        self.lstm = nn.LSTM(hidden, hidden, num_layers=layers, batch_first=True,
-                            bidirectional=True, dropout=dropout if layers > 1 else 0.0)
-        self.head = nn.Sequential(nn.Dropout(dropout), nn.Linear(4 * hidden, n_cls))
-
-    def forward(self, x):                      # x: (B, T, F)
-        h, _ = self.lstm(self.inp(x))           # (B, T, 2h)
-        z = torch.cat([h.mean(1), h.amax(1)], dim=-1)
-        return self.head(z)
+from word_model import WordLSTM
 
 
 def run_epoch(model, loader, opt, device, train):
@@ -91,6 +78,8 @@ def main():
     ap.add_argument("--words", nargs="*", default=None, help="WORD ID 목록")
     ap.add_argument("--labels", nargs="*", default=None, help="라벨(한글) 목록")
     ap.add_argument("--no-augment", action="store_true", help="증강 끄기 (1차 과적합 테스트)")
+    ap.add_argument("--use-flags", nargs="+", default=["ok", "near"],
+                    help="학습·검증에 쓸 fps_flag. 기본 ok near (sub는 수어 동작이 없는 불량 클립)")
     ap.add_argument("--epochs", type=int, default=200)
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--steps", type=int, default=10,
@@ -113,6 +102,7 @@ def main():
 
     cfg = Config(augment=not args.no_augment)
     tr, va, classes = build_datasets(args.manifest, args.words, args.labels, cfg,
+                                     use_flags=tuple(args.use_flags),
                                      out_classes=out / "classes.json")
     names = {e["word_id"]: f"{e['label']}({e['word_id']})"
              for e in json.loads((out / "classes.json").read_text(encoding="utf-8"))}

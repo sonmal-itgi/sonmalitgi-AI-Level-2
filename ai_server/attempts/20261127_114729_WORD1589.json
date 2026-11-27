@@ -1,0 +1,34 @@
+{
+ "type": "result",
+ "lesson": "word",
+ "target": "WORD1589",
+ "top": [
+  {
+   "id": "WORD1589",
+   "label": "부탁",
+   "prob": 0.9914
+  },
+  {
+   "id": "WORD1274",
+   "label": "달리다",
+   "prob": 0.0071
+  },
+  {
+   "id": "WORD1290",
+   "label": "감사",
+   "prob": 0.001
+  }
+ ],
+ "frames": 54,
+ "used_frames": [
+  2,
+  46
+ ],
+ "target_prob": 0.9914,
+ "correct": true,
+ "fps": 15.0,
+ "hand_visible": {
+  "left": 0.64,
+  "right": 0.45
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "type": "result",
+ "lesson": "word",
+ "target": "WORD1345",
+ "top": [
+  {
+   "id": "WORD1345",
+   "label": "가다",
+   "prob": 0.9895
+  },
+  {
+   "id": "WORD1274",
+   "label": "달리다",
+   "prob": 0.0089
+  },
+  {
+   "id": "WORD1149",
+   "label": "오다",
+   "prob": 0.0012
+  }
+ ],
+ "frames": 42,
+ "used_frames": [
+  6,
+  42
+ ],
+ "target_prob": 0.9895,
+ "correct": true,
+ "fps": 15.0,
+ "hand_visible": {
+  "left": 0.08,
+  "right": 0.67
+ }
+}

@@ -140,11 +140,46 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
+// 스켈레톤 연결선 (시각화 GIF와 같은 색: 몸 회색, 사람 기준 왼손 빨강, 오른손 파랑)
+const HAND_EDGES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[0,9],[9,10],[10,11],[11,12],
+  [0,13],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20],[5,9],[9,13],[13,17]];
+// MediaPipe Pose 상체: 어깨 11·12, 팔꿈치 13·14, 손목 15·16, 코 0, 눈 2·5, 귀 7·8
+const POSE_EDGES = [[11,12],[11,13],[13,15],[12,14],[14,16],[0,2],[0,5],[2,7],[5,8]];
+const C_BODY = "#bbbbbb", C_L = "#d1495b", C_R = "#2e86ab";
+
 function draw(h, p) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const dot = (l, c) => { ctx.fillStyle = c; ctx.fillRect(l.x * canvas.width - 2, l.y * canvas.height - 2, 4, 4); };
-  for (const lm of h.landmarks) lm.forEach(l => dot(l, "#4fd1c5"));
-  for (const lm of (p.landmarks || [])) lm.slice(0, 17).forEach(l => dot(l, "#f6ad55"));
+  const W = canvas.width, H = canvas.height;
+  const line = (a, b, c, w) => {
+    ctx.strokeStyle = c; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H); ctx.stroke();
+  };
+  const dot = (l, c, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(l.x * W, l.y * H, r, 0, 2 * Math.PI); ctx.fill(); };
+
+  // 몸: 어깨선·팔·얼굴 + 목(어깨 중점)에서 코까지
+  const pose = p.landmarks?.[0];
+  if (pose) {
+    for (const [i, j] of POSE_EDGES) line(pose[i], pose[j], C_BODY, 3);
+    const neck = { x: (pose[11].x + pose[12].x) / 2, y: (pose[11].y + pose[12].y) / 2 };
+    line(neck, pose[0], C_BODY, 3);
+    [0, 2, 5, 7, 8, 11, 12, 13, 14].forEach(i => dot(pose[i], C_BODY, 4));
+    dot(pose[15], C_L, 5); dot(pose[16], C_R, 5);           // 몸 기준 손목 (사람 기준 왼 15, 오른 16)
+  }
+
+  // 손: 포즈 손목에 가까운 쪽으로 좌우 판정 (서버와 같은 방식). 포즈가 없으면 라벨 반대로
+  const handed = h.handedness ?? h.handednesses ?? [];
+  h.landmarks.forEach((lm, k) => {
+    let left;
+    if (pose) {
+      const d = (a, b) => Math.hypot((a.x - b.x) * W, (a.y - b.y) * H);
+      left = d(lm[0], pose[15]) < d(lm[0], pose[16]);
+    } else {
+      left = (handed[k]?.[0]?.categoryName ?? "") === "Right";   // 원본 영상에서는 라벨이 반대
+    }
+    const c = left ? C_L : C_R;
+    for (const [i, j] of HAND_EDGES) line(lm[i], lm[j], c, 2);
+    lm.forEach(l => dot(l, c, 2.5));
+  });
 }
 </script>
 </body>

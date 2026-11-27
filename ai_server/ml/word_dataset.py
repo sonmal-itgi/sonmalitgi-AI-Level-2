@@ -53,7 +53,7 @@ B_NECK, B_RSHO, B_LSHO = 42 + 1, 42 + 2, 42 + 5
 B_RWRI, B_LWRI = 42 + 4, 42 + 7
 H_WRIST, H_MMCP = 0, 9                     # 손 내부: 손목, 중지 MCP
 N_FEAT = 194
-USE_FLAGS_DEFAULT = ("ok", "sub", "near")
+USE_FLAGS_DEFAULT = ("ok", "near")   # sub(≈10fps 표시) 클립은 수어 동작이 없는 불량 데이터로 확인됨 (2026-11-10)
 
 
 @dataclass
